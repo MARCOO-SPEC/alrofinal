@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | Nova AI Voice Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='about.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Nova<span>AI</span></div>
+        <nav>
+            <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+            <a href="#" class="nav-link active">About</a>
+        </nav>
+    </header>
+
+    <section class="about-container">
+        <div class="about-card">
+            <h1>Meet <span>Nova</span> — Your Intelligent Voice Assistant</h1>
+            <p>
+                Nova AI is an advanced voice-based assistant designed to understand your commands,
+                perform intelligent searches, solve problems, and assist with daily tasks seamlessly.
+                It combines **real-time knowledge** from <b>Wolfram|Alpha</b> for computations and <b>Wikipedia</b>
+                for information to provide accurate, human-like responses.
+            </p>
+        </div>
+
+        <div class="features">
+            <h2>🌐 Powered by Intelligence</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>Wolfram|Alpha</h3>
+                    <p>Handles mathematics, physics, and data-driven queries with computational precision.</p>
+                </div>
+                <div class="feature">
+                    <h3>Wikipedia</h3>
+                    <p>Fetches real-world facts, definitions, and summaries from a trusted knowledge base.</p>
+                </div>
+                <div class="feature">
+                    <h3>Natural Voice</h3>
+                    <p>Engages you in human-like conversation with smooth voice recognition and synthesis.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-section">
+            <h2>🧩 About the Code</h2>
+            <p>
+                Nova is built using <b>Python (Flask)</b> as the backend framework. The voice processing system
+                integrates <b>SpeechRecognition</b> for input and <b>pyttsx3</b> for natural voice output.
+                It communicates with external APIs like <b>Wolfram|Alpha</b> and <b>Wikipedia</b>
+                to deliver precise answers — all wrapped in a clean, responsive web interface.
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Nova AI | Designed with ❤️ by Amanullah Khan</p>
+    </footer>
+</body>
+</html>

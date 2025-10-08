@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>A.R.L.O — Enhanced AI Voice Interface</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='jarvis.css') }}">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- GENERAL ENHANCEMENTS & FONT DEFINITIONS --- */
+        :root {
+            --font-heading: 'Orbitron', sans-serif;
+            --font-body: 'Poppins', sans-serif;
+            --accent-glow: #00ffdf;
+            --accent-primary: #00bfa5;
+            --dark-bg: #0f172a;
+        }
+        
+        /* Apply Poppins to the main app body for consistency */
+        body, .app-root {
+            font-family: var(--font-body);
+        }
+
+        /* Apply Orbitron to the main title */
+        .topbar .title {
+            font-family: var(--font-heading);
+            font-weight: 700;
+        }
+
+        /* Live pulse animation for status dots */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 2px 1px var(--accent-primary); }
+            50% { box-shadow: 0 0 8px 3px var(--accent-primary); }
+        }
+        .status-dot {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        /* --- UTILITY & PAGE TRANSITION --- */
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        #aboutPage {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* --- STYLES FOR THE 'ABOUT' BUTTON IN THE TOPBAR --- */
+        .topbar { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .topbar-controls { display: flex; align-items: center; gap: 15px; }
+        .about-button {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .about-button:hover { background-color: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+
+        /* --- STYLES FOR THE ABOUT PAGE SECTION (SCOPED TO #aboutPage) --- */
+        #aboutPage {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, #0b1220 0%, #0f172a 60%, #1e093a 100%);
+            color: #e0e0e0;
+            font-size: 1.1em;
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow-y: auto;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        /* Custom Scrollbar for About Page */
+        #aboutPage::-webkit-scrollbar { width: 10px; }
+        #aboutPage::-webkit-scrollbar-track { background: var(--dark-bg); }
+        #aboutPage::-webkit-scrollbar-thumb {
+            background-color: var(--accent-primary);
+            border-radius: 6px;
+            border: 2px solid var(--dark-bg);
+        }
+        #aboutPage::-webkit-scrollbar-thumb:hover { background-color: var(--accent-glow); }
+
+        /* Titles */
+        #aboutPage .title, #aboutPage .team-title {
+            font-family: var(--font-heading);
+            text-align: center;
+            color: var(--accent-glow);
+            font-weight: 700;
+        }
+        #aboutPage .title { font-size: 3em; margin-top: 20px; margin-bottom: 8px; }
+        #aboutPage .team-title { font-size: 2.2em; margin-top: 60px; margin-bottom: 30px; text-decoration: underline; text-underline-offset: 8px; }
+
+        /* Subtitle */
+        #aboutPage .para { text-align: center; font-size: 1.25em; color: var(--accent-glow); margin: 0 auto 40px; max-width: 650px; line-height: 1.5; }
+
+        /* Content Sections */
+        #aboutPage section {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 25px 30px;
+            border-radius: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+            line-height: 1.6;
+            color: #228a7c;
+            border: 2px solid var(--accent-primary);
+        }
+        #aboutPage .container1 { background: #ccf7f1; }
+        #aboutPage .container2 { background: #d8f0d2; }
+        #aboutPage .container3 { background: #d8f0d2; border-color: #66bb6a; }
+        
+        #aboutPage .section-heading {
+            margin-top: 0; margin-bottom: 12px;
+            color: #1cad9a;
+            font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+        }
+
+        /* Team Members Flex */
+        #aboutPage .team { display: flex; justify-content: space-around; max-width: 900px; margin: 0 auto 60px; gap: 25px; flex-wrap: wrap; padding: 0 15px; }
+
+        #aboutPage .member {
+            background: #e0fff9;
+            border-radius: 14px;
+            padding: 25px;
+            width: 280px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: #1cad9a;
+            cursor: default;
+            border: 2px solid transparent;
+            background-image: linear-gradient(#e0fff9, #e0fff9), linear-gradient(135deg, var(--accent-glow), var(--accent-primary));
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            box-shadow: 0 8px 20px rgba(0, 191, 165, 0.2);
+        }
+        #aboutPage .member:hover { transform: translateY(-10px); box-shadow: 0 15px 35px rgba(0, 191, 165, 0.4); }
+        #aboutPage .member h3 { margin: 0 0 8px; font-size: 1.5em; font-weight: 600; text-shadow: 0 0 5px #00ffccaa; color: #1a9c8c; }
+        #aboutPage .member p { font-size: 1em; margin: 0; font-style: italic; color: #33a394; }
+
+        /* Back Button */
+        #aboutPage .button {
+            position: absolute; top: 20px; left: 20px; padding: 10px 15px;
+            background-color: #00796b; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+            font-size: 14px; display: flex; align-items: center; text-decoration: none;
+            font-family: var(--font-body);
+            transition: all 0.3s ease;
+        }
+        #aboutPage .button:hover { background-color: #009688; transform: scale(1.05); }
+        #aboutPage .button svg { margin-right: 6px; }
+
+        /* Footer */
+        #aboutPage footer { text-align: center; padding: 25px 10px; background: linear-gradient(135deg, #101827 0%, #14203b 60%, #250e44 100%); color: #b2dfdb; font-weight: 500; box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.25); margin-top: 40px; }
+        #aboutPage .glow {
+            font-family: var(--font-heading);
+            color: var(--accent-glow);
+            text-shadow: 0 0 5px var(--accent-glow), 0 0 10px var(--accent-glow), 0 0 15px var(--accent-primary), 0 0 20px var(--accent-primary);
+            font-size: 28px;
+            font-weight: 500;
+        }
+        @media (max-width: 960px) {
+            #aboutPage .team { justify-content: center; }
+            #aboutPage .member { width: 90%; max-width: 350px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app-container">
+        <div class="app-root">
+            <div class="bg-grid"></div>
+            <div class="bg-orb orb-left"></div>
+            <div class="bg-orb orb-right"></div>
+            
+            <header class="topbar">
+                <div class="logo-and-title">
+                    <div class="ai-logo" id="aiLogo" aria-hidden="true">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="0.5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                            <circle cx="12" cy="12" r="10" stroke="url(#g1)" stroke-width="1.6" fill="rgba(255,255,255,0.02)"/>
+                            <path d="M8 12c0-2 2-4 4-4s4 2 4 4v2" stroke="url(#g1)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="9" cy="10" r="0.8" fill="url(#g1)"/><circle cx="15" cy="10" r="0.8" fill="url(#g1)"/>
+                        </svg>
+                    </div>
+                    <h1 class="title">A.R.L.O</h1>
+                </div>
+
+                <div class="topbar-controls">
+                    <button id="showAboutBtn" class="about-button">About A.R.L.O</button>
+                    <button id="modeToggle" class="mode-toggle"><span id="modeIcon">💬</span> <span id="modeLabel">Text Mode</span></button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <aside class="voice-sidebar" id="voiceSection">
+                    <div class="voice-section">
+                        <button id="voiceBtn" class="voice-button" aria-pressed="false" title="Click to start/stop listening">
+                            <div class="wave-container" aria-hidden="true"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span><span class="bar b4"></span><span class="bar b5"></span></div>
+                        </button>
+                        <p id="voiceHint" class="hint">Click to start voice input</p>
+                    </div>
+                    <div class="status-indicators">
+                        <div class="status-item"><span class="status-dot"></span><span>AI Online</span></div>
+                        <div class="status-item"><span class="status-dot"></span><span>Voice Ready</span></div>
+                    </div>
+                </aside>
+                <section class="chat-area">
+                    <div class="console-wrap">
+                        <div class="console-header">
+                            <div class="traffic"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                            <span class="console-title">AI Brain Console</span>
+                        </div>
+                        <div id="consoleOutput" class="console-output" aria-live="polite"></div>
+                    </div>
+                    <div class="text-controls">
+                        <div id="textSection" class="text-section hidden">
+                            <form id="textForm">
+                                <input id="textField" type="text" maxlength="500" placeholder="Type your message to ARLO..." autocomplete="off" />
+                                <button type="submit" class="send-btn">➤</button>
+                            </form>
+                            <div class="suggestions">
+                                <button class="suggestion">Hello ARLO</button>
+                                <button class="suggestion">What can you do?</button>
+                                <button class="suggestion">Tell me a joke</button>
+                                <button class="suggestion">Open facebook.com</button>
+                                <button class="suggestion">Visit twitter.com</button>
+                                <button class="suggestion">Visit wikipedia</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+            
+            <footer class="footer">AI Voice Interface • Neural Network Active • Ready to Assist</footer>
+        </div>
+    </div>
+
+    <div id="aboutPage" class="hidden">
+        <button id="backToHomeBtn" class="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18L9 12L15 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back to Home
+        </button>
+        <h1 class="title"><u>About A.R.L.O</u></h1>
+        <p class="para">Learn more about Arlo and the masterminds behind it.</p>
+        
+        <section class="container1">
+            <h2 class="section-heading">What Is Arlo?</h2>
+            <p>Arlo is an advanced AI chatbot designed to assist users in various tasks, from answering questions to providing recommendations. It can perform complex mathematical operations and is designed to accompany you in your difficult times so you don’t have to suffer alone.</p>
+        </section>
+        <section class="container2">
+            <h2 class="section-heading">Key Features</h2>
+            <ul>
+                <li><b>Natural Language Processing:</b> Understands and responds to user queries in a human-like manner.</li>
+                <li><b>Multi-Tasking:</b> Capable of handling multiple requests simultaneously.</li>
+                <li><b>Learning Ability:</b> Continuously improves its responses based on user interactions.</li>
+                <li><b>Integration:</b> Can be integrated with various platforms and services for enhanced functionality.</li>
+                <li><b>Emotional Support:</b> Designed to provide comfort and assistance during difficult times.</li>
+                <li><b>Mathematical Proficiency:</b> Capable of performing complex mathematical calculations.</li>
+                <li><b>24/7 Availability:</b> Always ready to assist users whenever needed.</li>
+                <li><b>Customizable:</b> Users can tailor its responses and functionalities to suit their preferences.</li>
+                <li><b>Advanced Functions:</b> Performs advanced functions like opening applications (YouTube, Facebook, etc.), taking screenshots, telling jokes, and providing system information.</li>
+            </ul>
+        </section>
+        <section class="container3">
+            <h2 class="section-heading">Our Team</h2>
+            <p>Our team consists of passionate developers and designers dedicated to creating innovative solutions. We believe in the power of technology to transform lives and are committed to making Arlo a reliable companion for users worldwide.</p>
+        </section>
+        <div class="team-title">Our Team Members</div>
+        <div class="team">
+            <div class="member"><h3>Muhammad Aman</h3><p>Project Leader & Front-End Expert</p></div>
+            <div class="member"><h3>Saba Noor</h3><p>Front-End Expert & UI Designer</p></div>
+            <div class="member"><h3>Taqi</h3><p>Back-End Expert</p></div>
+        </div>
+        <footer><p class="glow">&copy; 2025 Arlo A.I. All rights reserved.</p></footer>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const showAboutBtn = document.getElementById('showAboutBtn');
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+            const aboutPage = document.getElementById('aboutPage');
+            const appContainer = document.getElementById('app-container');
+
+            showAboutBtn.addEventListener('click', () => {
+                appContainer.classList.add('hidden');
+                aboutPage.classList.remove('hidden');
+                // Ensure user starts at the top of the about page
+                aboutPage.scrollTop = 0;
+            });
+
+            backToHomeBtn.addEventListener('click', () => {
+                aboutPage.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
